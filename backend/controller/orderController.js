@@ -29,37 +29,43 @@ async function addOrder(req, res) {
       });
 
       if (paymentMethod === "online") {
-    const vnpay = new VNPay({
-        tmnCode: "2QXUI4J4",
-        secureSecret: "SECRETKEY123",          
-        vnpayHost: "sandbox.vnpayment.vn",      
-        testMode: true,
-        hashAlgorithm: "SHA512",
-        loggerFn: ignoreLogger,
-    });
+        const vnpay = new VNPay({
+          // Thông tin cấu hình bắt buộc
+          tmnCode: "TFKS45BS",
+          secureSecret: "RVFHI5WFJV9QCBTUB0MSFTLXJJQ0NHDJ",
+          vnpayHost: "https://sandbox.vnpayment.vn",
 
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
+          // Cấu hình tùy chọn
+          testMode: true, // Chế độ test
+          hashAlgorithm: "SHA256", // Thuật toán mã hóa
+          loggerFn: ignoreLogger, // Hàm xử lý log tùy chỉnh
 
-    const vnpayResponse = await vnpay.buildPaymentUrl({
-        vnp_Amount: total_price * 100,           
-        vnp_IpAddr: req.ip || "127.0.0.1",
-        vnp_TxnRef: findCart._id.toString(),
-        vnp_OrderInfo: `${findCart._id}`,
-        vnp_OrderType: ProductCode.Other,
-        vnp_ReturnUrl: "http://localhost:3000/payment-result",
-        vnp_Locale: VnpLocale.VN,
-        vnp_CreateDate: dateFormat(new Date()),
-        vnp_ExpireDate: dateFormat(tomorrow),
-    });
+          // Tùy chỉnh endpoints cho từng phương thức API (mới)
+          // Hữu ích khi VNPay thay đổi endpoints trong tương lai
+          
+        });
 
-    return res.status(201).json({
+        const tomorrow = new Date()
+        tomorrow.setDate(tomorrow.getDate() + 1)
+        const vnpayResponse = await vnpay.buildPaymentUrl({
+          vnp_Amount: total_price,
+          vnp_IpAddr: "127.0.0.1",
+          vnp_TxnRef: findCart._id,
+          vnp_OrderInfo: `${findCart._id}`,
+          vnp_OrderType: ProductCode.Other,
+          vnp_ReturnUrl: `http://localhost:3000/payment-result`,
+          vnp_Locale: VnpLocale.VN, // 'vn' hoac 'en
+          vnp_CreateDate: dateFormat(new Date()), // tuy chon, mac đinh la hiện
+          vnp_ExpireDate: dateFormat(tomorrow),
+        });
+
+        
+        return res.status(201).json({
         data: vnpayResponse,
         success: true,
         error: false,
-    });
-}
-
+      })
+      }
 
       const payload = {
         user: userCurent,
